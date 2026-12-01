@@ -663,6 +663,11 @@ footer {
 	flex-wrap: wrap;
 	align-items: center;
 }
+@media (min-width: 761px) {
+	.presets {
+		grid-column: 3 / -1;
+	}
+}
 .presets span {
 	font-size: 13px;
 	color: var(--muted);
