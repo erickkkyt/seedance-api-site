@@ -86,6 +86,14 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 			assert.equal(body.model, pages[i].model.id);
 			assert.deepEqual([body.resolution, body.duration], ["720p", 8]);
 		}
+		if (route === "/") {
+			const { comparison, comparisonDate } = await import("../site/catalog.mjs");
+			const rate = comparison.find(([name]) => name === "BeatAPI")[1];
+			assert.ok(file.includes("$" + rate.toFixed(3)));
+			assert.ok(
+				file.match(/<title>(.*?)<\/title>/)[1].includes(comparisonDate.slice(0, 7)),
+			);
+		}
 		if (route === "/pricing/") {
 			const { comparison } = await import("../site/catalog.mjs");
 			for (const [, , source] of comparison)

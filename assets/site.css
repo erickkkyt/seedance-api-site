@@ -424,7 +424,7 @@ input,
 select {
 	display: block;
 	width: 100%;
-	min-height: 40px;
+	min-height: 44px;
 	margin: 5px 0 0;
 	padding: 7px;
 	background: var(--paper);
@@ -680,4 +680,16 @@ footer {
 .request-preview p {
 	color: var(--muted);
 	margin-block: 10px;
+}
+.presets button[aria-pressed="true"] {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: white;
+}
+@media (max-width: 760px) {
+	.code button,
+	.bar .key {
+		min-height: 44px;
+		min-width: 44px;
+	}
 }

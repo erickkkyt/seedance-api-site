@@ -10,7 +10,13 @@ if (budget) {
 	const requested = new URLSearchParams(location.search).get("model");
 	if ([...model.options].some((option) => option.value === requested))
 		model.value = requested;
+	const presets = budget.querySelectorAll("[data-count]");
 	const calculate = () => {
+		for (const button of presets)
+			button.setAttribute(
+				"aria-pressed",
+				String(count.valueAsNumber === Number(button.dataset.count)),
+			);
 		const option = model.selectedOptions[0];
 		const price = Number(option.dataset[resolution.value]);
 		sample.textContent = videoRequest(
@@ -26,7 +32,7 @@ if (budget) {
 					}).format(price * count.valueAsNumber)
 				: budget.dataset.invalid;
 	};
-	for (const button of budget.querySelectorAll("[data-count]")) {
+	for (const button of presets) {
 		button.addEventListener("click", () => {
 			count.value = button.dataset.count;
 			calculate();
