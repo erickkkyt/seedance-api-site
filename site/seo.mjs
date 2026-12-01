@@ -3,10 +3,20 @@ export const origin = process.env.SITE_URL
 	: null;
 if (
 	origin &&
-	(origin.protocol !== "https:" || origin.href !== origin.origin + "/")
+	(origin.protocol !== "https:" ||
+		origin.search ||
+		origin.hash ||
+		origin.username ||
+		origin.password)
 ) {
-	throw new Error("SITE_URL must be a bare HTTPS origin");
+	throw new Error("SITE_URL must be an HTTPS deployment URL");
 }
+export const reviewSite = process.env.SITE_REVIEW === "true";
+const basePath = origin?.pathname.replace(/\/$/, "") || "";
+export const mountedPath = (value) =>
+	value.startsWith("/") && !value.startsWith("//") ? basePath + value : value;
+export const absolute = (value) =>
+	origin ? new URL(mountedPath(value), origin).href : value;
 export function escape(value) {
 	return String(value).replace(
 		/[&<>"']/g,
@@ -37,6 +47,7 @@ export function head(p, pages, site, crumbs) {
 	tags.push(`<title>${escape(title)}</title>`);
 	meta("name", "description", p.description);
 	if (p.notFound || !origin) meta("name", "robots", "noindex,nofollow");
+	else if (reviewSite) meta("name", "robots", "noindex,follow");
 	if (p.notFound) return tags.join("\n");
 	meta("property", "og:type", p.article ? "article" : "website");
 	meta("property", "og:locale", socialLocale);
@@ -50,7 +61,6 @@ export function head(p, pages, site, crumbs) {
 	}
 	meta("name", "twitter:card", "summary_large_image");
 	if (!origin) return tags.join("\n");
-	const absolute = (path) => new URL(path, origin).href;
 	const url = absolute(p.path);
 	const home = absolute("/");
 	const website = { "@id": home + "#website" };

@@ -15,12 +15,13 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 		await cp(path.join(source, member), path.join(dir, member), {
 			recursive: true,
 		});
-	const build = (SITE_URL) =>
+	const build = (SITE_URL, review = false) =>
 		execFileSync(process.execPath, ["site/build.mjs"], {
 			cwd: dir,
 			env: {
 				...process.env,
 				SITE_LOCALE: "ko",
+				SITE_REVIEW: String(review),
 				SITE_URL,
 				NAVER_SITE_VERIFICATION: "naver-demo",
 			},
@@ -95,4 +96,29 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 		(await read("robots.txt")).includes("Sitemap: " + domain + "/sitemap.xml"),
 	);
 	assert.ok(full.includes("seedance-2.5-flash") && full.includes("$1.2474"));
+	const project = domain + "/seedance-api-site";
+	build(project, true);
+	for (const page of pages) {
+		const html = await read(page.path + "index.html");
+		assert.ok(html.includes('href="' + project + page.path + '"'));
+		assert.match(html, /name="robots" content="noindex,follow"/);
+		for (const [, ref] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+			assert.ok(ref.startsWith("/seedance-api-site/"), ref);
+			const file = new URL(ref, domain).pathname.slice(
+				"/seedance-api-site/".length,
+			);
+			await access(
+				path.join(
+					dir,
+					"dist",
+					file === "" || file.endsWith("/") ? file + "index.html" : file,
+				),
+			);
+		}
+		assert.ok(html.includes('href="https://beatapi.io/ko/sign-in?'));
+	}
+	assert.ok(
+		(await read("sitemap.xml")).includes("<loc>" + project + "/pricing/</loc>"),
+	);
+	assert.ok((await read("llms.txt")).includes("](" + project + "/models/)"));
 });

@@ -25,3 +25,9 @@ SITE_LOCALE 默认 ko；site/build.mjs 只加载一个 content/<locale>.mjs。�
 价格专题的子页 /pricing/reference-video/ 对应含参考视频的预算。llms.txt 列出所有正文页，llms-full.txt 来自相同 HTML 正文。404.html 独立生成，保持 noindex。静态托管需要按目录索引并对不存在的路径返回真实 404。默认预览会禁止索引；确认域名后用 SITE_URL 构建生产产物。GOOGLE_SITE_VERIFICATION 和 NAVER_SITE_VERIFICATION 可选，有确认过的站点验证码时提供。生产与预览构建在 npm run test:seo 中用临时目录独立检验，不会改写 dist。
 
 发布以后再用 Search Console 和 Naver Search Advisor 实测抓取、提交 sitemap。跨域落地链接携带 utm_source、utm_medium、utm_campaign 和 utm_content，通过主站实际注册和首个成功请求检验归因。
+
+## GitHub Pages 审稿站
+
+线上审稿地址为 https://erickkkyt.github.io/seedance-api-site/ 。韩文文案在 content/ko.mjs，共享价格和型号在 site/catalog.mjs，公共布局和搜索元数据在 site/ 下。向 main 推送会自动测试并发布。需要先审改动时开分支和 PR 即可。
+
+SITE_URL 可指向域名根目录或项目子目录。GitHub Pages 工作流启用 SITE_REVIEW=true，各 HTML 页使用 noindex，允许跟随链接，以便审稿并保留正式域名的首发机会。项目子目录中的 robots.txt 供审查；搜索引擎读取的是主机根目录的 robots.txt。独立域名正式发布时使用实际 SITE_URL，关闭 SITE_REVIEW，并重新构建。

@@ -1,7 +1,7 @@
 import { cp, mkdir, writeFile, mkdtemp, rm, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { head, escape, origin, trail } from "./seo.mjs";
+import { head, escape, origin, trail, absolute, mountedPath } from "./seo.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const locale = process.env.SITE_LOCALE || "ko";
@@ -10,8 +10,6 @@ const { pages, site, layout, notFound } = await import(
 	"../content/" + locale + ".mjs"
 );
 const temp = await mkdtemp(path.join(root, "dist-build-"));
-const absolute = (pathname) =>
-	origin ? new URL(pathname, origin).href : pathname;
 const readouts = pages.map(
 	(p) => `- [${p.title}](${absolute(p.path)}) — ${p.description}`,
 );
@@ -49,7 +47,13 @@ try {
 			p.notFound ? "404.html" : p.path + "index.html",
 		);
 		await mkdir(path.dirname(output), { recursive: true });
-		await writeFile(output, html);
+		await writeFile(
+			output,
+			html.replace(
+				/\b(href|src)="(\/[^"]*)"/g,
+				(_, attr, value) => attr + '="' + mountedPath(value) + '"',
+			),
+		);
 	}
 	if (origin) {
 		const urls = pages.map(

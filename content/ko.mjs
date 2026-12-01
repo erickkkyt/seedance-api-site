@@ -1,4 +1,4 @@
-import { origin } from "../site/seo.mjs";
+import { origin, reviewSite } from "../site/seo.mjs";
 import { createFrame } from "../site/frame.mjs";
 import {
 	models,
@@ -8,7 +8,7 @@ import {
 } from "../site/catalog.mjs";
 
 export const site = {
-	name: origin?.hostname || "seedanceapi.kr",
+	name: (!reviewSite && origin?.hostname) || "seedanceapi.kr",
 	locale: "ko",
 	socialLocale: "ko_KR",
 	fullTextLabel: "전체 본문",
