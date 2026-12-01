@@ -41,7 +41,7 @@ try {
 	for (const p of [...pages, notFound]) {
 		const crumbs = p.notFound ? [] : trail(p, pages, site.name);
 		const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head(p, pages, site, crumbs)}
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script defer src="/assets/site.js"></script></head><body>${layout(p, crumbs)}</body></html>`;
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script></head><body>${layout(p, crumbs)}</body></html>`;
 		const output = path.join(
 			temp,
 			p.notFound ? "404.html" : p.path + "index.html",

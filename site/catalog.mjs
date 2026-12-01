@@ -56,13 +56,32 @@ export const snapshotDate = "2026-12-02";
 // Historical comparison, standard 2.5, 16:9, 720p, no reference video, USD per second.
 // Non-BeatAPI rates checked November 12, BeatAPI November 15. No funding fees included.
 export const comparison = [
-	["BeatAPI", 0.194],
-	["Volcengine Ark", 0.226],
-	["BytePlus ModelArk", 0.231],
-	["Replicate", 0.231],
-	["OpenRouter", 0.231],
-	["Cloudflare Workers AI", 0.231],
-	["Kie.ai", 0.315],
-	["WaveSpeed", 0.36],
-	["fal", 0.462],
+	["BeatAPI", 0.194, "https://beatapi.io/ko/seedance-2.5-api"],
+	[
+		"Volcengine Ark",
+		0.226,
+		"https://ark.volcengine.com/region:cn-beijing/docs/model-pricing",
+	],
+	[
+		"BytePlus ModelArk",
+		0.231,
+		"https://docs.byteplus.com/docs/en/modelark/model-pricing.md",
+	],
+	["Replicate", 0.231, "https://replicate.com/bytedance/seedance-2.5"],
+	["OpenRouter", 0.231, "https://openrouter.ai/bytedance/seedance-2.5"],
+	[
+		"Cloudflare Workers AI",
+		0.231,
+		"https://developers.cloudflare.com/ai/models/bytedance/seedance-2.5/",
+	],
+	["Kie.ai", 0.315, "https://kie.ai/seedance-2-5"],
+	[
+		"WaveSpeed",
+		0.36,
+		"https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video",
+	],
+	["fal", 0.462, "https://fal.ai/models/bytedance/seedance-2.5/text-to-video"],
 ];
+
+export const comparisonDate = "2026-11-15";
+export const competitorDate = "2026-11-12";

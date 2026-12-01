@@ -80,7 +80,17 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 				graph.at(-1).itemListElement.length,
 				pages.filter((p) => p.model).length,
 			);
-		if (pages[i].model) assert.equal(graph.at(-1)["@type"], "Service");
+		if (pages[i].model) {
+			assert.equal(graph.at(-1)["@type"], "Service");
+			const body = JSON.parse(file.match(/-d '({[\s\S]+?})'/)[1]);
+			assert.equal(body.model, pages[i].model.id);
+			assert.deepEqual([body.resolution, body.duration], ["720p", 8]);
+		}
+		if (route === "/pricing/") {
+			const { comparison } = await import("../site/catalog.mjs");
+			for (const [, , source] of comparison)
+				assert.ok(file.includes('href="' + source + '"'));
+		}
 		for (const [, ref] of file.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
 			const { pathname, hash } = new URL(ref, domain);
 			const dest = pathname.endsWith("/") ? pathname + "index.html" : pathname;

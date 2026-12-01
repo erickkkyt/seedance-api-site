@@ -1,11 +1,22 @@
+import { videoRequest } from "./request.js";
+
 const budget = document.getElementById("budget");
 if (budget) {
 	const count = document.getElementById("count");
 	const total = document.getElementById("total");
+	const model = document.getElementById("model");
+	const resolution = document.getElementById("resolution");
+	const sample = document.querySelector("#budget-request pre code");
+	const requested = new URLSearchParams(location.search).get("model");
+	if ([...model.options].some((option) => option.value === requested))
+		model.value = requested;
 	const calculate = () => {
-		const option = document.getElementById("model").selectedOptions[0];
-		const price = Number(
-			option.dataset[document.getElementById("resolution").value],
+		const option = model.selectedOptions[0];
+		const price = Number(option.dataset[resolution.value]);
+		sample.textContent = videoRequest(
+			option.value,
+			"빗길을 달리는 자동차의 낮은 추적 샷",
+			resolution.selectedOptions[0].textContent,
 		);
 		total.textContent =
 			count.validity.valid && count.value !== ""
@@ -15,6 +26,12 @@ if (budget) {
 					}).format(price * count.valueAsNumber)
 				: budget.dataset.invalid;
 	};
+	for (const button of budget.querySelectorAll("[data-count]")) {
+		button.addEventListener("click", () => {
+			count.value = button.dataset.count;
+			calculate();
+		});
+	}
 	budget.addEventListener("input", calculate);
 	budget.addEventListener("submit", (event) => event.preventDefault());
 	calculate();
