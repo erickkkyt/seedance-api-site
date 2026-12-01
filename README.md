@@ -22,7 +22,7 @@ SITE_LOCALE 默认 ko；site/build.mjs 只加载一个 content/<locale>.mjs。�
 
 预览的页眉使用候选域名 seedanceapi.kr。配置 SITE_URL 后，站名、导航路径、canonical、分享卡、结构化数据和机器索引统一使用生产域名。品牌展示和 API 实际服务地址独立配置。每个生产页面有独立标题与描述，型号目录输出 ItemList，型号详情输出 Service，教程输出 TechArticle。面包屑和 JSON-LD 共用同一棵路径树。每个站点只输出它已经写好的一个语言版本。
 
-价格专题的子页 /pricing/reference-video/ 对应含参考视频的预算。llms.txt 列出所有正文页，llms-full.txt 来自相同 HTML 正文。404.html 独立生成，保持 noindex。静态托管需要按目录索引并对不存在的路径返回真实 404。默认预览会禁止索引；确认域名后用 SITE_URL 构建生产产物。GOOGLE_SITE_VERIFICATION 和 NAVER_SITE_VERIFICATION 可选，有确认过的站点验证码时提供。生产与预览构建在 npm run test:seo 中用临时目录独立检验，不会改写 dist。
+价格专题的子页 /pricing/reference-video/ 对应含参考视频的预算。llms.txt 列出所有正文页，llms-full.txt 来自相同 HTML 正文。404.html 独立生成，保持 noindex。静态托管需要按目录索引并对不存在的路径返回真实 404。本地与 GitHub Pages 预览仅提供 HTML 页面供审核，机器文本仅在正式域名构建中发布，避免纯文本副本被单独索引。默认预览会禁止索引；确认域名后用 SITE_URL 构建生产产物。GOOGLE_SITE_VERIFICATION 和 NAVER_SITE_VERIFICATION 可选，有确认过的站点验证码时提供。生产与预览构建在 npm run test:seo 中用临时目录独立检验，不会改写 dist。
 
 发布以后再用 Search Console 和 Naver Search Advisor 实测抓取、提交 sitemap。跨域落地链接携带 utm_source、utm_medium、utm_campaign 和 utm_content，通过主站实际注册和首个成功请求检验归因。
 

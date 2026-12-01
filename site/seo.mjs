@@ -59,18 +59,26 @@ export function head(p, pages, site, crumbs) {
 		meta("property", "og:" + field, value);
 		meta("name", "twitter:" + field, value);
 	}
-	meta("name", "twitter:card", "summary_large_image");
+	meta("name", "twitter:card", p.image === null ? "summary" : "summary_large_image");
 	if (!origin) return tags.join("\n");
 	const url = absolute(p.path);
 	const home = absolute("/");
 	const website = { "@id": home + "#website" };
 	const page = { "@id": url + "#webpage" };
 	const entity = { "@id": url + "#subject" };
-	const image = absolute("/assets/" + (p.image || "chase") + ".webp");
 	tags.push(`<link rel="canonical" href="${escape(url)}">`);
 	meta("property", "og:url", url);
-	meta("property", "og:image", image);
-	meta("name", "twitter:image", image);
+	if (p.image !== null) {
+		const media = site.images[p.image || "chase"];
+		const image = absolute("/assets/" + (p.image || "chase") + ".webp");
+		meta("property", "og:image", image);
+		meta("property", "og:image:width", media.width);
+		meta("property", "og:image:height", media.height);
+		meta("property", "og:image:type", "image/webp");
+		meta("property", "og:image:alt", media.alt);
+		meta("name", "twitter:image", image);
+		meta("name", "twitter:image:alt", media.alt);
+	}
 	if (p.path === "/") {
 		for (const [key, token] of [
 			["naver-site-verification", process.env.NAVER_SITE_VERIFICATION],

@@ -82,6 +82,12 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 			);
 		if (pages[i].model) {
 			assert.equal(graph.at(-1)["@type"], "Service");
+			if (["seedance-2", "seedance-2-fast"].includes(pages[i].model.id)) {
+				assert.doesNotMatch(file, /property="og:image"/);
+				assert.match(file, /name="twitter:card" content="summary"/);
+			} else {
+				assert.match(file, /property="og:image:alt" content="[^"]+"/);
+			}
 			const body = JSON.parse(file.match(/-d '({[\s\S]+?})'/)[1]);
 			assert.equal(body.model, pages[i].model.id);
 			assert.deepEqual([body.resolution, body.duration], ["720p", 8]);
@@ -97,6 +103,13 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 		if (route === "/pricing/") {
 			assert.ok(file.includes('href="/#benchmark"'));
 			assert.doesNotMatch(file, /<caption>2026년 11월/);
+			assert.ok(file.includes('id="flash-vs-2"'));
+			for (const model of ["2.5-flash", "2"]) {
+				const { rates, page } = pages.find((p) => p.model?.id === "seedance-" + model).model;
+				const note = file.split('id="flash-vs-2"')[1].split("</section>")[0];
+				assert.ok(note.includes("$" + rates[0]) && note.includes("$" + rates[1]));
+				assert.ok(note.includes(page + "?utm_"));
+			}
 		}
 		if (route === "/") {
 			assert.match(pages[i].description, /참조 영상 없이/);
@@ -119,6 +132,9 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 		(await read("robots.txt")).includes("Sitemap: " + domain + "/sitemap.xml"),
 	);
 	assert.ok(full.includes("seedance-2.5-flash") && full.includes("$1.2474"));
+	assert.ok(full.includes(domain + "/models/2-5-flash/"));
+	assert.ok(full.includes(" (" + domain + "/models/2-5-flash/)"));
+	assert.doesNotMatch(full, /Seedance 2\.5여러|견적→Seedance/);
 	const project = domain + "/seedance-api-site";
 	build(project, true);
 	for (const page of pages) {
@@ -143,5 +159,6 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 	assert.ok(
 		(await read("sitemap.xml")).includes("<loc>" + project + "/pricing/</loc>"),
 	);
-	assert.ok((await read("llms.txt")).includes("](" + project + "/models/)"));
+	for (const file of ["llms.txt", "llms-full.txt"])
+		await assert.rejects(read(file), { code: "ENOENT" });
 });

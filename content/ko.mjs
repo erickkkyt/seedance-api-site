@@ -15,6 +15,11 @@ export const site = {
 	locale: "ko",
 	socialLocale: "ko_KR",
 	fullTextLabel: "전체 본문",
+	images: {
+		chase: { width: 1280, height: 720, alt: "Seedance 2.5 Flash 영상의 빗속 자동차 추격 장면" },
+		room: { width: 900, height: 506, alt: "Seedance 2.5 영상의 실내 장면" },
+		serum: { width: 720, height: 1280, alt: "Seedance 2.0 Mini 상품 광고의 한 장면" },
+	},
 };
 const nav = [
 	["/models/", "모델"],
@@ -109,6 +114,13 @@ const rule = (title, href, label) =>
 	`<div class="sectionhead"><h2>${title}</h2>${href ? link(href, label) : ""}</div>`;
 const priceTable = () =>
 	`<div class="tablebox"><table><caption>참조 영상 없이 8초 생성 · USD · ${snapshotDate}</caption><thead><tr><th>모델</th><th>480p</th><th>720p</th></tr></thead><tbody>${models.map((m) => `<tr><th><a href="${modelPath(m)}">${m.name}</a></th><td>$${m.rates[0]}</td><td>$${m.rates[1]}</td></tr>`).join("")}</tbody></table></div>`;
+const flash = models.find((m) => m.id === "seedance-2.5-flash");
+const standard2 = models.find((m) => m.id === "seedance-2");
+const quoteNote = `<section class="prose" id="flash-vs-2"><h2>2.5 Flash와 2.0, 8초 영상 요금은 어떻게 다른가요?</h2>
+<p>${snapshotDate} 공개 요금표에서 참조 영상 없이 720p 영상 한 편을 만들 때 ${flash.rates[1] === standard2.rates[1] ? `두 모델의 견적은 모두 $${flash.rates[1]}입니다.` : `2.5 Flash는 $${flash.rates[1]}, 2.0은 $${standard2.rates[1]}입니다.`} 480p에서는 각각 $${flash.rates[0]}와 $${standard2.rates[0]}입니다.</p>
+<p>720p로 8초짜리 시안을 만들 때는 원하는 기능으로 고르세요. 20초 장면을 한 번에 만들려면 최대 30초를 지원하는 Flash가 맞습니다. 2.0의 지원 길이는 최대 15초입니다.</p>
+<p>공개 견적 출처 · ${link(current(flash, "pricing-flash-source"), "2.5 Flash 요금표")} · ${link(current(standard2, "pricing-2-source"), "2.0 요금표 (영문)")}</p></section>`;
+const pricingNoteLink = link("/pricing/#flash-vs-2", "2.5 Flash와 2.0의 8초 요금 비교");
 const visual = [
 	[
 		"room",
@@ -159,7 +171,7 @@ const pricing =
 		"Seedance API 요금표와 8초 영상 비용 계산기",
 		"같은 조건으로 8초 영상 한 편과 여러 편의 예산을 계산하세요. 금액은 미국 달러 기준입니다.",
 	) +
-	`<section id="calculator">${rule("8초 영상 예산 계산기")}<p>8초 출력 · 참조 영상 없음 · USD. ${snapshotDate} 콘솔의 1편 견적에 영상 수를 곱합니다. 기본 2.5의 자동 비율 견적은 최대 화면 면적을 기준으로 합니다. 실제 요청의 비율과 입력 조건에 따라 금액이 달라집니다.</p>${selector}<noscript>아래 표에서 모델별 한 편 가격을 확인할 수 있습니다.</noscript>${priceTable()}</section><p class="note" id="benchmark">${link("/#benchmark", "11월 9개사 초당 요금 비교표 보기")}</p>`;
+	`<section id="calculator">${rule("8초 영상 예산 계산기")}<p>8초 출력 · 참조 영상 없음 · USD. ${snapshotDate} 콘솔의 1편 견적에 영상 수를 곱합니다. 기본 2.5의 자동 비율 견적은 최대 화면 면적을 기준으로 합니다. 실제 요청의 비율과 입력 조건에 따라 금액이 달라집니다.</p>${selector}<noscript>아래 표에서 모델별 한 편 가격을 확인할 수 있습니다.</noscript>${priceTable()}</section>${quoteNote}<p class="note" id="benchmark">${link("/#benchmark", "11월 9개사 초당 요금 비교표 보기")}</p>`;
 const referenceTitle =
 	"Seedance 2.5 Flash에 참조 영상을 넣으면 얼마가 더 들까요?";
 const reference =
@@ -177,10 +189,10 @@ const index =
 		"Seedance API 모델 5종 선택 가이드",
 		"초안의 움직임을 확인할 때와 최종 장면을 만들 때는 필요한 모델과 예산이 다릅니다.",
 	) +
-	'<section class="prose"><h2>Seedance API란?</h2><p>Seedance는 바이트댄스의 영상 생성 모델입니다. API에 장면을 글로 설명하거나 이미지를 보내면 작업 ID를 받습니다. 이 ID로 진행 상태를 조회하고 완성된 영상을 내려받을 수 있습니다.</p><p>기존 영상을 편집해야 한다면 2.5부터, 광고의 도입부를 여러 가지로 시험한다면 2.5 Flash부터 살펴보세요. 짧은 콘티의 움직임만 확인할 때는 2.0 Mini의 8초 견적을 먼저 비교할 수 있습니다.</p></section>' +
+	'<section class="prose"><h2>Seedance API란?</h2><p>시댄스(Seedance)는 바이트댄스의 영상 생성 모델입니다. API에 장면을 글로 설명하거나 이미지를 보내면 작업 ID를 받습니다. 이 ID로 진행 상태를 조회하고 완성된 영상을 내려받을 수 있습니다.</p><p>기존 영상을 편집해야 한다면 2.5부터, 광고의 도입부를 여러 가지로 시험한다면 2.5 Flash부터 살펴보세요. 짧은 콘티의 움직임만 확인할 때는 2.0 Mini의 8초 견적을 먼저 비교할 수 있습니다.</p></section>' +
 	rule("용도별 추천 모델") +
 	cards() +
-	`<section>${rule("모델별 선택 기준")}<p>아래 금액은 콘솔에서 확인한 8초 영상 한 편의 견적입니다. 11월 공개 요금표의 초당 최저가와 산정 조건이 달라, 초당 가격을 8배 한 값과 다를 수 있습니다.</p><div class="list">${models.map((m, i) => `<a href="${modelPath(m)}"><b>${m.name}</b><span>${details[i][0]}<small>720p · 8초 / USD ${m.rates[1]} · 참조 영상 없음 · ${snapshotDate} 콘솔 견적</small></span><i>→</i></a>`).join("")}</div></section>`;
+	`<section>${rule("모델별 선택 기준")}<p>아래 금액은 콘솔에서 확인한 8초 영상 한 편의 견적입니다. 11월 공개 요금표의 초당 최저가와 산정 조건이 달라, 초당 가격을 8배 한 값과 다를 수 있습니다.</p><div class="list">${models.map((m, i) => `<a href="${modelPath(m)}"><b>${m.name}</b><span>${details[i][0]}<small>720p · 8초 / USD ${m.rates[1]} · 참조 영상 없음 · ${snapshotDate} 콘솔 견적</small></span><i>→</i></a>`).join("")}</div><p>${pricingNoteLink}</p></section>`;
 const compare =
 	intro(
 		"Seedance 2.5와 Flash 비교",
@@ -190,11 +202,11 @@ const compare =
 		.slice(0, 2)
 		.map(
 			(m, i) =>
-				`<article><small class="over">${i ? "FLASH" : "STANDARD"}</small><h2>${m.name}</h2><p>${details[i][1]}</p><strong class="bigprice">$${m.rates[1]}</strong><small>720p · 8초 · 참조 영상 없음</small><p>${details[i][2]}</p>${link(modelPath(m), "모델 상세")}</article>`,
+				`<article><small class="over">${i ? "FLASH" : "STANDARD"}</small><h2>${m.name}</h2><p>${details[i][1]}</p><strong class="bigprice">$${m.rates[1]}</strong><small>720p · 8초 · 참조 영상 없음 · ${snapshotDate}</small><p>${details[i][2]}</p>${link(modelPath(m), "모델 상세")}</article>`,
 		)
 		.join(
 			"",
-		)}</div><section>${rule("같은 예산으로 몇 컷을 만들 수 있을까요?")}<p>이 견적으로 8초 영상 10편을 만들면 기본 모델은 약 $15.63, Flash는 약 $10.27입니다. 테스트 컷을 반복하는 작업에서는 총액 차이가 약 $5.36입니다.</p>${link("/pricing/", "수량을 바꿔 예산 계산")}</section>`;
+		)}</div><section>${rule("같은 예산으로 몇 컷을 만들 수 있을까요?")}<p>이 견적으로 8초 영상 10편을 만들면 기본 모델은 약 $${(models[0].rates[1] * 10).toFixed(2)}, Flash는 약 $${(flash.rates[1] * 10).toFixed(2)}입니다. 테스트 컷을 반복하는 작업에서는 총액 차이가 약 $${(Math.abs(models[0].rates[1] - flash.rates[1]) * 10).toFixed(2)}입니다.</p>${link("/pricing/", "수량을 바꿔 예산 계산")}</section>`;
 const poll = `curl "https://api.beatapi.io/v1/tasks/$TASK_ID" \\
   -H "Authorization: Bearer $SEEDANCE_API_KEY"`;
 const examplePrompts = [
@@ -232,7 +244,7 @@ export const pages = [
 		path: "/models/",
 		label: "모델",
 		modelIndex: true,
-		title: "Seedance 모델 5종 선택 가이드",
+		title: "Seedance API 모델 선택 가이드 · 시댄스 5종 비교",
 		description:
 			"Seedance 2.5, Flash, 2.0, Fast, Mini의 용도와 비용을 비교해 프로젝트에 맞는 모델을 고르세요.",
 		html: index,
@@ -269,12 +281,12 @@ export const pages = [
 		path: modelPath(m),
 		label: m.name,
 		model: m,
-		image: m === models[0] ? "room" : m === models[4] ? "serum" : "chase",
+		image: visual.find((item) => item[4] === m)?.[0] ?? null,
 		title: `${m.name} API 요금 · ${modelTopics[i]}`,
 		description: `${m.name} API · 8초 720p 영상 한 편 USD ${m.rates[1]} (참조 영상 없음). ${details[i][0]} cURL 호출 예제와 입력 조건을 확인하세요.`,
 		html:
 			intro(`${m.name} API · ${modelTopics[i]}`, details[i][0]) +
-			`<div class="twocol"><article><small class="over">8초 생성 요금</small><h2>720p 영상 한 편</h2><strong class="bigprice">$${m.rates[1]}</strong><p>480p 한 편은 $${m.rates[0]}입니다. 참조 영상 없는 8초 기준 · ${snapshotDate}.</p>${link("/pricing/?model=" + m.id + "#calculator", "이 모델로 예산 계산")}</article><article><small class="over">모델 선택</small><h2>어떤 작업에 적합할까요?</h2><p>${details[i][1]}</p><p>${details[i][2]}</p><code>${m.id}</code><small>지원 길이 · ${m.seconds}초</small></article></div><section class="prose"><h2>${workflows[i][0]}</h2><p>${workflows[i][1]}</p><p>${workflows[i][2]}</p></section><section class="prose"><h2>${m.name} cURL 예제</h2><p>터미널에 API 키를 설정한 뒤 아래 요청으로 720p 영상 한 편을 생성하세요. 응답의 <code>data.id</code>로 결과를 조회합니다.</p>${code(videoRequest(m.id, examplePrompts[i]))}</section><section>${rule("접속과 요금 확인")}<p>키 발급과 작업 상태 조회 방법은 시작 가이드에서 확인할 수 있습니다. 참조 영상이 포함되면 요금이 달라집니다.</p><div class="actions">${cta(current(m, "model-" + m.slug), "콘솔에서 현재 요금 확인" + (m.family === "2.0" ? " (영문)" : ""))}${link(modelPath(alternatives[i]), alternatives[i].name + " 요금과 비교")}${link("/quickstart/", "첫 호출 가이드")}${link("https://docs.beatapi.io/ko/api-reference/video-api/" + m.doc, "모델별 요청 필드")}</div></section>`,
+			`<div class="twocol"><article><small class="over">8초 생성 요금</small><h2>720p 영상 한 편</h2><strong class="bigprice">$${m.rates[1]}</strong><p>480p 한 편은 $${m.rates[0]}입니다. 참조 영상 없는 8초 기준 · ${snapshotDate}.</p>${link("/pricing/?model=" + m.id + "#calculator", "이 모델로 예산 계산")}${m === flash || m === standard2 ? `<p>${pricingNoteLink}</p>` : ""}</article><article><small class="over">모델 선택</small><h2>어떤 작업에 적합할까요?</h2><p>${details[i][1]}</p><p>${details[i][2]}</p><code>${m.id}</code><small>지원 길이 · ${m.seconds}초</small></article></div><section class="prose"><h2>${workflows[i][0]}</h2><p>${workflows[i][1]}</p><p>${workflows[i][2]}</p></section><section class="prose"><h2>${m.name} cURL 예제</h2><p>터미널에 API 키를 설정한 뒤 아래 요청으로 720p 영상 한 편을 생성하세요. 응답의 <code>data.id</code>로 결과를 조회합니다.</p>${code(videoRequest(m.id, examplePrompts[i]))}</section><section>${rule("접속과 요금 확인")}<p>키 발급과 작업 상태 조회 방법은 시작 가이드에서 확인할 수 있습니다. 참조 영상이 포함되면 요금이 달라집니다.</p><div class="actions">${cta(current(m, "model-" + m.slug), "모델 요금표 확인" + (m.family === "2.0" ? " (영문)" : ""))}${link(modelPath(alternatives[i]), alternatives[i].name + " 요금과 비교")}${link("/quickstart/", "첫 호출 가이드")}${link("https://docs.beatapi.io/ko/api-reference/video-api/" + m.doc, "모델별 요청 필드")}</div></section>`,
 	})),
 ];
 

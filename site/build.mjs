@@ -1,7 +1,7 @@
 import { cp, mkdir, writeFile, mkdtemp, rm, rename } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { head, escape, origin, trail, absolute, mountedPath } from "./seo.mjs";
+import { head, escape, origin, trail, absolute, mountedPath, reviewSite } from "./seo.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const locale = process.env.SITE_LOCALE || "ko";
@@ -19,12 +19,13 @@ function plainText(html) {
 	return html
 		.replace(/<(form|button|noscript)\b[^>]*>[\s\S]*?<\/\1>/g, "")
 		.replace(
-			/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g,
-			(_, href, label) => label + " (" + absolute(href) + ")",
+			/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,
+			(_, href, label) => label + " (" + absolute(href) + ") ",
 		)
+		.replace(/<\/(b|span|small|strong|i|em)>/g, " ")
 		.replace(/<\/(td|th)>/g, " | ")
 		.replace(
-			/<\/(tr|h[1-6]|p|div|section|pre|figcaption|caption|article)>|<br\s*\/?>/g,
+			/<\/(tr|h[1-6]|p|div|section|pre|figcaption|caption|article|figure)>|<br\s*\/?>/g,
 			"\n",
 		)
 		.replace(/<[^>]*>/g, "")
@@ -66,33 +67,35 @@ try {
 				"\n</urlset>\n",
 		);
 	}
-	const intro = "# " + site.name + "\n\n> " + pages[0].description + "\n\n";
-	await writeFile(
-		path.join(temp, "llms.txt"),
-		intro +
-			readouts.join("\n") +
-			"\n\n[" +
-			site.fullTextLabel +
-			"](" +
-			absolute("/llms-full.txt") +
-			")\n",
-	);
-	await writeFile(
-		path.join(temp, "llms-full.txt"),
-		intro +
-			pages
-				.map(
-					(p) =>
-						"## " +
-						p.title +
-						"\n" +
-						absolute(p.path) +
-						"\n\n" +
-						plainText(p.html),
-				)
-				.join("\n\n") +
-			"\n",
-	);
+	if (origin && !reviewSite) {
+		const intro = "# " + site.name + "\n\n> " + pages[0].description + "\n\n";
+		await writeFile(
+			path.join(temp, "llms.txt"),
+			intro +
+				readouts.join("\n") +
+				"\n\n[" +
+				site.fullTextLabel +
+				"](" +
+				absolute("/llms-full.txt") +
+				")\n",
+		);
+		await writeFile(
+			path.join(temp, "llms-full.txt"),
+			intro +
+				pages
+					.map(
+						(p) =>
+							"## " +
+							p.title +
+							"\n" +
+							absolute(p.path) +
+							"\n\n" +
+							plainText(p.html),
+					)
+					.join("\n\n") +
+				"\n",
+		);
+	}
 	await writeFile(
 		path.join(temp, "robots.txt"),
 		origin
