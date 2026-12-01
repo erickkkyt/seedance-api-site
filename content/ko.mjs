@@ -147,18 +147,19 @@ const formatDate = (iso) =>
 		timeZone: "UTC",
 	}).format(new Date(iso));
 const perSecondUSD = (rate) => "$" + rate.toFixed(3);
-const home = `<section class="hero"><div class="hero-copy"><p class="dateline"><time datetime="${comparisonDate}">${formatDate(comparisonDate)}</time> · 9개사 · 16:9 · USD/초</p><h1>Seedance 2.5 API <span>720p 9개사 최저가</span></h1><p>참조 영상 없이 720p 영상을 만들 때, ${site.name}에서 연결하는 요금은 1초에 <strong>${perSecondUSD(connectedRate)}</strong>였습니다. 같은 조건의 BytePlus 요금보다 약 ${savedPercent}% 낮습니다.</p><div class="actions">${cta("/pricing/#calculator", "영상 제작비 계산하기")}${link("/pricing/#benchmark", "9개사 비교 근거")}</div></div><figure class="feature"><img fetchpriority="high" width="720" height="405" src="/assets/chase.webp" alt="빗속의 다리, 거대한 실루엣을 향해 달리는 자동차"><figcaption><span>Seedance 2.5 Flash</span><a href="https://x.com/mi7_crypto/status/2120862780312191148">샘플 출처 ↗</a></figcaption></figure></section>
-<section class="tape" aria-label="Seedance 2.5 요금 비교 요약"><div><small>9개사 비교 최저가</small><strong>${perSecondUSD(connectedRate)}<em> /초</em></strong></div><div><small>BytePlus 공개 요금</small><strong>${perSecondUSD(officialRate)}<em> /초</em></strong></div><div><small>같은 사양의 비용 차이</small><strong>약 ${savedPercent}%<em> 절감</em></strong></div></section><p class="note">${formatDate(comparisonDate)} 공개 요금 비교 · Seedance 2.5 · 720p · 16:9 · 참조 영상 없음. <a href="/pricing/#benchmark">비교 조건 보기 →</a></p><section>${rule("어떤 모델로 시작할까요?", "/models/", "모델 5종 보기")}${cards()}</section>
+const supplierComparison = `<section id="benchmark">${rule("9개 제공사 가격 비교")}<p>Seedance 2.5 · 720p · 16:9 · 참조 영상 없는 출력 1초의 종량제 요금입니다. 이 조건에서 ${site.name}에서 이용할 수 있는 요금이 가장 낮았습니다.</p><div class="tablebox"><table><caption>2026년 11월 비교 당시 가격 · USD/초</caption><thead><tr><th>제공사</th><th>초당 요금</th><th>출처</th></tr></thead><tbody>${comparison.map(([name, rate, source]) => `<tr><th>${name === "BeatAPI" ? site.name + " 연결 요금" : name}</th><td>${rate.toFixed(3)}</td><td><a href="${source}" aria-label="${name === "BeatAPI" ? site.name : name} 요금 출처">요금 출처 ↗</a></td></tr>`).join("")}</tbody></table></div><p class="note">비교 대상 8곳은 ${formatDate(competitorDate)}, 이 사이트의 연결 요금은 ${formatDate(comparisonDate)}에 확인한 값입니다. 충전 수수료와 약정 할인은 제외했습니다. 모델별 8초 콘솔 견적은 이 표의 초당 가격을 8배 한 값과 다를 수 있습니다. <a href="${benchmark}">비교 원문 및 환율 기준 ↗</a></p></section>`;
+const home = `<section class="hero"><div class="hero-copy"><p class="dateline"><time datetime="${comparisonDate}">${formatDate(comparisonDate)}</time> · 9개사 비교 · 16:9 · USD/초</p><h1>Seedance 2.5 API <span>참조 영상 없는 720p 최저가</span></h1><p>참조 영상 없이 720p 영상을 만들 때, ${site.name}에서 연결하는 요금은 1초에 <strong>${perSecondUSD(connectedRate)}</strong>였습니다. 같은 조건의 BytePlus 요금보다 약 ${savedPercent}% 낮습니다.</p><div class="actions">${cta("/pricing/#calculator", "영상 제작비 계산하기")}${link("/#benchmark", "9개사 비교 근거")}</div></div><figure class="feature"><img fetchpriority="high" width="720" height="405" src="/assets/chase.webp" alt="빗속의 다리, 거대한 실루엣을 향해 달리는 자동차"><figcaption><span>Seedance 2.5 Flash</span><a href="https://x.com/mi7_crypto/status/2120862780312191148">샘플 출처 ↗</a></figcaption></figure></section>
+<section class="tape" aria-label="Seedance 2.5 요금 비교 요약"><div><small>9개사 비교 최저가</small><strong>${perSecondUSD(connectedRate)}<em> /초</em></strong></div><div><small>BytePlus 공개 요금</small><strong>${perSecondUSD(officialRate)}<em> /초</em></strong></div><div><small>같은 사양의 비용 차이</small><strong>약 ${savedPercent}%<em> 절감</em></strong></div></section><p class="note">${formatDate(comparisonDate)} 공개 요금 비교 · Seedance 2.5 · 720p · 16:9 · 참조 영상 없음. <a href="/#benchmark">비교 조건 보기 →</a></p>${supplierComparison}<section>${rule("어떤 모델로 시작할까요?", "/models/", "모델 5종 보기")}${cards()}</section>
 <section class="callout"><div><small class="over">QUICKSTART</small><h2>첫 영상 요청 보내기</h2><p>API 키를 준비하고 생성 요청부터 결과 조회까지 따라 해 보세요.</p></div>${cta("/quickstart/", "시작 가이드", true)}</section>`;
 const code = (s) =>
 	`<div class="code"><div><span>cURL</span><button type="button" data-copy data-done="복사됨" data-fallback="선택됨 · 직접 복사">복사</button></div><pre><code>${s}</code></pre></div>`;
-const selector = `<form id="budget" data-invalid="1~10,000 입력"><label>모델<select id="model">${models.map((m) => `<option value="${m.id}" data-low="${m.rates[0]}" data-high="${m.rates[1]}">${m.name}</option>`).join("")}</select></label><label>해상도<select id="resolution"><option value="low">480p</option><option value="high" selected>720p</option></select></label><label>영상 수<input id="count" type="number" min="1" max="10000" step="1" value="10"></label><div class="total"><small>8초 영상 예상 총액</small><output id="total" aria-live="polite" aria-describedby="quote-basis">${(models[0].rates[1] * 10).toFixed(2)}</output><small id="quote-basis">${snapshotDate} 콘솔 견적 기준 · 11월 초당 비교표와 별도</small></div><div class="presets" aria-label="영상 수 예시"><span>영상 수 예시</span>${[10, 300, 3000].map((n) => `<button type="button" data-count="${n}" aria-pressed="${n === 10}">${n.toLocaleString("ko-KR")}편</button>`).join("")}</div></form><details class="request-preview" id="budget-request"><summary>이 설정으로 cURL 호출 예제 보기</summary><p>요청 한 번에 8초 영상 한 편을 생성합니다. 영상 수는 예산에만 반영됩니다.</p>${code(videoRequest(models[0].id, "빗길을 달리는 자동차의 낮은 추적 샷"))}</details>`;
+const selector = `<form id="budget" data-invalid="1~10,000 입력"><label>모델<select id="model">${models.map((m) => `<option value="${m.id}" data-low="${m.rates[0]}" data-high="${m.rates[1]}">${m.name}</option>`).join("")}</select></label><label>해상도<select id="resolution"><option value="low">480p</option><option value="high" selected>720p</option></select></label><label>영상 수<input id="count" type="number" min="1" max="10000" step="1" value="10"></label><div class="presets" aria-label="영상 수 예시"><span>영상 수 예시</span>${[10, 300, 3000].map((n) => `<button type="button" data-count="${n}" aria-pressed="${n === 10}">${n.toLocaleString("ko-KR")}편</button>`).join("")}</div><div class="total"><small>8초 영상 예상 총액</small><output id="total" aria-live="polite" aria-describedby="quote-basis">${"$" + (models[0].rates[1] * 10).toFixed(2)}</output><small id="quote-basis">${snapshotDate} 콘솔 견적 기준 · 11월 초당 비교표와 별도</small></div></form><details class="request-preview" id="budget-request"><summary>이 설정으로 cURL 호출 예제 보기</summary><p>요청 한 번에 8초 영상 한 편을 생성합니다. 영상 수는 예산에만 반영됩니다.</p>${code(videoRequest(models[0].id, "빗길을 달리는 자동차의 낮은 추적 샷"))}</details>`;
 const pricing =
 	intro(
 		"Seedance API 요금표와 8초 영상 비용 계산기",
 		"같은 조건으로 8초 영상 한 편과 여러 편의 예산을 계산하세요. 금액은 미국 달러 기준입니다.",
 	) +
-	`<section id="calculator">${rule("8초 영상 예산 계산기")}<p>8초 출력 · 참조 영상 없음 · USD. ${snapshotDate} 콘솔의 1편 견적에 영상 수를 곱합니다. 기본 2.5의 자동 비율 견적은 최대 화면 면적을 기준으로 합니다. 실제 요청의 비율과 입력 조건에 따라 금액이 달라집니다.</p>${selector}<noscript>아래 표에서 모델별 한 편 가격을 확인할 수 있습니다.</noscript>${priceTable()}</section><section id="benchmark">${rule("9개 제공사 가격 비교")}<p>Seedance 2.5 · 720p · 16:9 · 참조 영상 없는 출력 1초의 종량제 요금입니다. 이 조건에서 ${site.name}에서 이용할 수 있는 요금이 가장 낮았습니다.</p><div class="tablebox"><table><caption>2026년 11월 비교 당시 가격 · USD/초</caption><thead><tr><th>제공사</th><th>초당 요금</th><th>출처</th></tr></thead><tbody>${comparison.map(([name, rate, source]) => `<tr><th>${name === "BeatAPI" ? site.name + " 연결 요금" : name}</th><td>${rate.toFixed(3)}</td><td><a href="${source}" aria-label="${name === "BeatAPI" ? site.name : name} 요금 출처">요금 출처 ↗</a></td></tr>`).join("")}</tbody></table></div><p class="note">비교 대상 8곳은 ${formatDate(competitorDate)}, 이 사이트의 연결 요금은 ${formatDate(comparisonDate)}에 확인한 값입니다. 충전 수수료와 약정 할인은 제외했습니다. 위 계산기는 모델별 8초 견적을 사용하므로 이 표의 초당 가격을 8배 한 값과 다를 수 있습니다. <a href="${benchmark}">비교 원문 및 환율 기준 ↗</a></p></section>`;
+	`<section id="calculator">${rule("8초 영상 예산 계산기")}<p>8초 출력 · 참조 영상 없음 · USD. ${snapshotDate} 콘솔의 1편 견적에 영상 수를 곱합니다. 기본 2.5의 자동 비율 견적은 최대 화면 면적을 기준으로 합니다. 실제 요청의 비율과 입력 조건에 따라 금액이 달라집니다.</p>${selector}<noscript>아래 표에서 모델별 한 편 가격을 확인할 수 있습니다.</noscript>${priceTable()}</section><p class="note" id="benchmark">${link("/#benchmark", "11월 9개사 초당 요금 비교표 보기")}</p>`;
 const referenceTitle =
 	"Seedance 2.5 Flash에 참조 영상을 넣으면 얼마가 더 들까요?";
 const reference =
@@ -179,7 +180,7 @@ const index =
 	'<section class="prose"><h2>Seedance API란?</h2><p>Seedance는 바이트댄스의 영상 생성 모델입니다. API에 장면을 글로 설명하거나 이미지를 보내면 작업 ID를 받습니다. 이 ID로 진행 상태를 조회하고 완성된 영상을 내려받을 수 있습니다.</p><p>기존 영상을 편집해야 한다면 2.5부터, 광고의 도입부를 여러 가지로 시험한다면 2.5 Flash부터 살펴보세요. 짧은 콘티의 움직임만 확인할 때는 2.0 Mini의 8초 견적을 먼저 비교할 수 있습니다.</p></section>' +
 	rule("용도별 추천 모델") +
 	cards() +
-	`<section>${rule("모델별 선택 기준")}<div class="list">${models.map((m, i) => `<a href="${modelPath(m)}"><b>${m.name}</b><span>${details[i][0]}<small>720p · 8초 / USD ${m.rates[1]} · 참조 영상 없음</small></span><i>→</i></a>`).join("")}</div></section>`;
+	`<section>${rule("모델별 선택 기준")}<p>아래 금액은 콘솔에서 확인한 8초 영상 한 편의 견적입니다. 11월 공개 요금표의 초당 최저가와 산정 조건이 달라, 초당 가격을 8배 한 값과 다를 수 있습니다.</p><div class="list">${models.map((m, i) => `<a href="${modelPath(m)}"><b>${m.name}</b><span>${details[i][0]}<small>720p · 8초 / USD ${m.rates[1]} · 참조 영상 없음 · ${snapshotDate} 콘솔 견적</small></span><i>→</i></a>`).join("")}</div></section>`;
 const compare =
 	intro(
 		"Seedance 2.5와 Flash 비교",
@@ -213,16 +214,16 @@ export const pages = [
 	{
 		path: "/",
 		label: "홈",
-		title: `Seedance 2.5 API 720p 최저가 · 9개사 요금 비교 (${comparisonDate.slice(0, 7)})`,
-		description: `${formatDate(comparisonDate)} 기준 Seedance 2.5 API 720p 비교 최저가는 초당 ${perSecondUSD(connectedRate)}였습니다. 9개사 가격표, 모델 5종의 8초 예산과 첫 호출 예제를 확인하세요.`,
+		title: `Seedance 2.5 API 9개사 최저가 · 720p · 참조 영상 없음 (${comparisonDate.slice(0, 7)})`,
+		description: `${formatDate(comparisonDate)} 기준, 참조 영상 없이 720p·16:9로 생성할 때 Seedance 2.5 API의 9개사 비교 최저가는 초당 ${perSecondUSD(connectedRate)}였습니다. 9개사 가격표, 모델 5종의 8초 예산과 첫 호출 예제를 확인하세요.`,
 		html: home,
 	},
 	{
 		path: "/pricing/",
 		label: "요금",
-		title: "Seedance API 가격 비교 및 영상 예산 계산기",
+		title: "Seedance API 비용 계산기 · 모델별 8초 영상 요금",
 		description:
-			"모델과 해상도를 선택해 8초 영상의 배치 비용을 계산하고 9개 제공사의 720p 요금을 비교하세요.",
+			"모델과 해상도, 영상 수를 선택하면 8초 영상 한 편과 전체 제작비를 달러로 확인할 수 있습니다. 모델별 콘솔 견적과 호출 예제도 함께 확인하세요.",
 		html:
 			pricing +
 			`<section class="callout"><div><h2>참조 영상을 쓴다면?</h2><p>Flash에 8초짜리 참조 영상을 추가했을 때의 비용을 확인하세요.</p></div>${referenceLink}</section>`,

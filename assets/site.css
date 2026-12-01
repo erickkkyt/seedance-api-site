@@ -432,6 +432,18 @@ select {
 	border-radius: 3px;
 	font: inherit;
 }
+@media (min-width: 761px) {
+	.total {
+		grid-column: 4;
+		grid-row: 1;
+	}
+}
+@media (max-width: 760px) {
+	#budget label:has(#count),
+	.total {
+		grid-column: 1 / -1;
+	}
+}
 .total output {
 	font: 600 27px var(--mono);
 	color: var(--orange);

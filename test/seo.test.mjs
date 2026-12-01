@@ -95,6 +95,11 @@ test("the same catalogue renders as a single-language preview or an indexable pu
 			);
 		}
 		if (route === "/pricing/") {
+			assert.ok(file.includes('href="/#benchmark"'));
+			assert.doesNotMatch(file, /<caption>2026년 11월/);
+		}
+		if (route === "/") {
+			assert.match(pages[i].description, /참조 영상 없이/);
 			const { comparison } = await import("../site/catalog.mjs");
 			for (const [, , source] of comparison)
 				assert.ok(file.includes('href="' + source + '"'));
