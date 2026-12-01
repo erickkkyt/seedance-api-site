@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, cp, readFile, rm, access } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const source = fileURLToPath(new URL("../", import.meta.url));
+const domain = "https://test-domain.example";
+test("the same catalogue renders as a single-language preview or an indexable public site", async (t) => {
+	const dir = await mkdtemp(path.join(tmpdir(), "seedance-seo-"));
+	t.after(() => rm(dir, { recursive: true, force: true }));
+	for (const member of ["site", "content", "assets"])
+		await cp(path.join(source, member), path.join(dir, member), {
+			recursive: true,
+		});
+	const build = (SITE_URL) =>
+		execFileSync(process.execPath, ["site/build.mjs"], {
+			cwd: dir,
+			env: {
+				...process.env,
+				SITE_LOCALE: "ko",
+				SITE_URL,
+				NAVER_SITE_VERIFICATION: "naver-demo",
+			},
+		});
+	const read = (file) => readFile(path.join(dir, "dist", file), "utf8");
+	build("");
+	assert.match(await read("index.html"), /noindex,nofollow/);
+	assert.doesNotMatch(await read("index.html"), /rel="canonical"/);
+	assert.match(await read("robots.txt"), /Disallow: \//);
+	await assert.rejects(access(path.join(dir, "dist", "sitemap.xml")));
+	build(domain);
+	const sitemap = await read("sitemap.xml");
+	const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+	const { pages } = await import("../content/ko.mjs");
+	assert.deepEqual(
+		urls,
+		pages.map((p) => domain + p.path),
+	);
+	assert.equal(new Set(urls).size, pages.length);
+	const short = await read("llms.txt");
+	const full = await read("llms-full.txt");
+	const titles = new Set(),
+		descriptions = new Set();
+	for (const [i, url] of urls.entries()) {
+		const route = new URL(url).pathname,
+			file = await read(route + "index.html");
+		assert.ok(
+			short.includes("](" + url + ")") && full.includes("\n" + url + "\n"),
+		);
+		assert.ok(
+			file.includes('<link rel="canonical" href="' + url + '">') &&
+				file.includes('property="og:url" content="' + url + '"'),
+		);
+		assert.match(file, /<html lang="ko">/);
+		assert.doesNotMatch(file, /noindex|hreflang|seedanceapi\.kr|>BeatAPI/);
+		assert.equal((file.match(/<h1>/g) || []).length, 1);
+		titles.add(file.match(/<title>(.*?)<\/title>/)[1]);
+		descriptions.add(file.match(/name="description" content="([^"]+)"/)[1]);
+		assert.equal(file.includes("naver-demo"), route === "/");
+		const graph = JSON.parse(
+			file.match(/application\/ld\+json">(.*?)<\/script>/)[1],
+		)["@graph"];
+		assert.equal(graph[0].name, new URL(domain).hostname);
+		assert.equal(graph[1].url, url);
+		assert.equal(graph[1].isPartOf["@id"], graph[0]["@id"]);
+		if (route !== "/") {
+			const trail = graph.find(
+				(n) => n["@type"] === "BreadcrumbList",
+			).itemListElement;
+			assert.equal(trail.at(-1).item, url);
+			assert.equal(trail.length, route.split("/").filter(Boolean).length + 1);
+			assert.match(file, /class="breadcrumbs"/);
+		}
+		if (pages[i].modelIndex)
+			assert.equal(
+				graph.at(-1).itemListElement.length,
+				pages.filter((p) => p.model).length,
+			);
+		if (pages[i].model) assert.equal(graph.at(-1)["@type"], "Service");
+		for (const [, ref] of file.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+			const { pathname, hash } = new URL(ref, domain);
+			const dest = pathname.endsWith("/") ? pathname + "index.html" : pathname;
+			await access(path.join(dir, "dist", dest));
+			if (hash)
+				assert.ok((await read(dest)).includes('id="' + hash.slice(1) + '"'));
+		}
+	}
+	assert.equal(titles.size, pages.length);
+	assert.equal(descriptions.size, pages.length);
+	assert.match(await read("404.html"), /noindex,nofollow/);
+	assert.ok(
+		(await read("robots.txt")).includes("Sitemap: " + domain + "/sitemap.xml"),
+	);
+	assert.ok(full.includes("seedance-2.5-flash") && full.includes("$1.2474"));
+});

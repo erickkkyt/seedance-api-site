@@ -18,9 +18,15 @@ export function createFrame({ locale, nav, brand, copy, modelPagePrefix }) {
 		`<a class="button ${secondary ? "secondary" : ""}" href="${href}">${label} <span aria-hidden="true">${href.startsWith("/") ? "→" : "↗"}</span></a>`;
 	const link = (href, label) =>
 		`<a class="textlink" href="${href}">${label} →</a>`;
-	const logo = `<a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand} <b>API</b></a>`;
-	function layout(p) {
-		return `<a class="skip" href="#main">${copy.skip}</a><header><div class="bar">${logo}<nav aria-label="${copy.menu}">${nav.map(([path, label]) => `<a ${p.path.startsWith(path) ? 'class="active"' : ""} href="${path}">${label}</a>`).join("")}</nav><a class="key" href="${key("nav")}">${copy.key} ${arrow}</a></div></header><main id="main">${p.html}</main><footer><div class="foot"><div>${logo}<p>${copy.owner}<br>${copy.modelOwner}</p></div><div>${link(beat("/" + locale + "/pricing", "footer"), copy.prices)}${link(beat("/" + locale + "/sign-in", "footer"), copy.login)}</div></div></footer>`;
+	const logo = `<a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>`;
+	function layout(p, crumbs) {
+		const source = p.path.split("/").filter(Boolean).join("-") || "home";
+		const breadcrumb =
+			crumbs.length < 2
+				? ""
+				: `<nav class="breadcrumbs" aria-label="${copy.breadcrumb}"><ol>${crumbs.map((c, i) => (i === crumbs.length - 1 ? `<li aria-current="page">${c.name}</li>` : `<li><a href="${c.path}">${c.name}</a></li>`)).join("")}</ol></nav>`;
+
+		return `<a class="skip" href="#main">${copy.skip}</a><header><div class="bar">${logo}<nav aria-label="${copy.menu}">${nav.map(([path, label]) => `<a ${p.path.startsWith(path) ? 'class="active"' : ""} href="${path}">${label}</a>`).join("")}</nav><a class="key" href="${key("nav-" + source)}">${copy.key} ${arrow}</a></div></header><main id="main">${breadcrumb}${p.html}</main><footer><div class="foot"><div>${logo}<p>${copy.owner}<br>${copy.modelOwner}</p></div><div>${link(beat("/" + locale + "/pricing", "footer-price-" + source), copy.prices)}${link(beat("/" + locale + "/sign-in", "footer-login-" + source), copy.login)}</div></div></footer>`;
 	}
 	return { beat, key, current, arrow, cta, link, layout };
 }

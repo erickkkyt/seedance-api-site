@@ -606,3 +606,40 @@ footer {
 		font-size: 11px;
 	}
 }
+.hero {
+	padding-top: clamp(28px, 4vw, 64px);
+}
+.hero h1 {
+	font-size: clamp(40px, 4.25vw, 64px);
+}
+.hero-copy .dateline {
+	color: var(--orange);
+	font-weight: 650;
+	font-size: 13px;
+}
+.breadcrumbs {
+	margin-top: 28px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.breadcrumbs ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.breadcrumbs li + li::before {
+	content: "/";
+	margin-right: 7px;
+	color: var(--muted);
+}
+.breadcrumbs + .intro {
+	padding-top: 8px;
+}
+@media (max-width: 510px) {
+	.hero h1 {
+		font-size: clamp(38px, 10.5vw, 50px);
+	}
+}
