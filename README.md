@@ -1,0 +1,19 @@
+# Seedance API 单语言专题站
+
+韩国首站。Node.js 18+，构建无第三方依赖，输出为静态 HTML、CSS、JS 和 WebP。静态站无需账户、网关或应用服务器。运行 npm run build，然后 npm run preview，访问 http://127.0.0.1:4187/ 。
+
+## 页面与价格
+
+首页、型号目录、5 个型号页、价格与预算、2.5 / Flash 比较、接入教程。快照日期和价格见 site/catalog.mjs。报价以 BeatAPI 各型号页的 8 秒无参考视频公开表为准。预算只乘条数，避免跨尺寸、时长和参考输入进行不可靠外推。2026 年 11 月的 9 家按需报价比较与 12 月单条报价是两份有不同日期的快照。更新目录时还要复核语言文件中历史比较、费用示例和文案。原始说明 https://beatapi.io/blog/seedance-2-5-api-pricing 。
+
+## 单语言构建与域名
+
+SITE_LOCALE 默认 ko；site/build.mjs 只加载一个 content/<locale>.mjs。复制站点时沿用同一个仓库与版本，新增日语或俄语内容文件，分别构建到各自的静态托管项目。共享 site/frame.mjs、样式、交互、型号和价格目录。分别核对主站最终语言、当地搜索词、货币说明及示例。外链归因由共享 frame 生成，价格比较来源和创作者来源链接保持原始地址。
+
+不设置 SITE_URL 会生成禁止抓取的本地预览，不输出虚构域名。生产构建使用 SITE_LOCALE=ko SITE_URL=https://实际域名 npm run build。发布 dist 时按目录提供 index.html，未知 URL 返回 HTTP 404。部署后再验证 robots.txt、sitemap.xml、canonical、实际跳转与来源是否能贯穿主站注册、取 Key 和首次成功任务。各国域名单独加入 Google Search Console，韩国另验证 Naver Search Advisor。
+
+## 图片出处
+
+- Flash 追车画面来自 BeatAPI 模型页引用的样片，作者 https://x.com/mi7_crypto/status/2120862780312191148 。
+- 2.5 室内画面来自 BeatAPI 作品目录，作者 https://x.com/MaomaoChan__AI/status/2087223135326384530 。
+- Mini 商品画面沿用 BeatAPI 的 Seedance 2.0 Mini 页面 https://beatapi.io/seedance-2-mini-api 。
